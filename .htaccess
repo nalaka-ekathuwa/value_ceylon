@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Prescriptions are medical documents: never served as static files.
+    RewriteRule ^(storage/app/prescriptions|(public/)?uploads/prescriptions)(/|$) - [F,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

@@ -1,60 +1,64 @@
 @extends('backend.layouts.app')
 
 @section('content')
-
-
 <div class="aiz-titlebar text-left mt-2 mb-3">
-    <div class="row align-items-center">
-        <div class="col-auto">
-            <h1 class="h3">All Banners</h1>
-        </div>
-                    <div class="col text-right">
-                <a href="{{ route('advertising.create') }}" class="btn btn-circle btn-info">
-                    <span>Add New Banner</span>
-                </a>
-            </div>
-            </div>
+    <h1 class="h3">{{ translate('Prescriptions') }}</h1>
 </div>
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    @if ($banners)
-                        <table class="table">
-                            <thead>
-                                <tr>
-                                    <td>Customer</td>
-                                    <td>Seller</td>
-                                    <td>Date</td>
-                                    <td>Actions</td>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($banners as $banner)
-                                    <tr>
-                                        <td><img src="{{ uploaded_asset($banner->banner) }}" alt="banner" class="h-50px">
-                                        </td>
-                                        <td>{{ $banner->title }}</td>
-                                        <td>{{ $banner->category->name }}</td>
-                                        <td>
-                                            
-                                            <a href="#" class="btn btn-soft-danger btn-icon btn-circle btn-sm confirm-delete" data-href="{{ route('advertising.delete', ['advertising' => $banner->id] ) }}" title="{{ translate('Delete') }}">
-                                                <i class="las la-trash"></i>
-                                            </a>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    @endif
-                </div>
+
+<div class="card">
+    <div class="card-header">
+        <form method="GET" class="form-row w-100">
+            <div class="col-md-5 mb-2 mb-md-0">
+                <input type="text" name="search" value="{{ $search }}" class="form-control" placeholder="{{ translate('Number, patient, phone or pharmacy') }}">
             </div>
-        </div>
+            <div class="col-md-3 mb-2 mb-md-0">
+                <select name="status" class="form-control">
+                    <option value="">{{ translate('All statuses') }}</option>
+                    @foreach (\App\Models\Prescription::STATUSES as $value => $label)
+                        <option value="{{ $value }}" @if ($status === $value) selected @endif>{{ translate($label) }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-auto"><button type="submit" class="btn btn-primary">{{ translate('Filter') }}</button></div>
+        </form>
     </div>
-
-@endsection
-
-
-@section('modal')
-    @include('modals.delete_modal')
+    <div class="card-body table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>{{ translate('Patient name') }}</th>
+                    <th>{{ translate('Customer') }}</th>
+                    <th>{{ translate('Pharmacy') }}</th>
+                    <th>{{ translate('Submitted') }}</th>
+                    <th>{{ translate('Status') }}</th>
+                    <th class="text-right">{{ translate('Options') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($prescriptions as $prescription)
+                    <tr>
+                        <td>{{ $prescription->id }}</td>
+                        <td>{{ $prescription->patient_name }}</td>
+                        <td>{{ optional($prescription->user)->name ?? '—' }}</td>
+                        <td>{{ optional(optional($prescription->seller)->shop)->name ?? '—' }}</td>
+                        <td>{{ optional($prescription->created_at)->format('d M Y H:i') }}</td>
+                        <td>{!! $prescription->status_badge !!}</td>
+                        <td class="text-right text-nowrap">
+                            <a href="{{ route('admin.prescriptions.show', $prescription->id) }}" class="btn btn-soft-primary btn-sm">{{ translate('View') }}</a>
+                            <form method="POST" action="{{ route('admin.prescriptions.destroy', $prescription->id) }}" class="d-inline"
+                                onsubmit="return confirm(@js(translate('Delete this prescription and its files? This cannot be undone.')))">
+                                @csrf
+                                <button class="btn btn-soft-danger btn-sm">{{ translate('Delete') }}</button>
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="7" class="text-center text-muted">{{ translate('No prescriptions found.') }}</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+        <div class="aiz-pagination mt-2">{{ $prescriptions->links() }}</div>
+    </div>
+</div>
 @endsection

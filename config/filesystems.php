@@ -43,6 +43,12 @@ return [
 
     'disks' => [
 
+        // Medical documents. Outside public/, served only by PrescriptionController@file.
+        'prescriptions' => [
+            'driver' => 'local',
+            'root' => storage_path('app/prescriptions'),
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => public_path(),

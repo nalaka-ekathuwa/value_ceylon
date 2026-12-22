@@ -35,6 +35,13 @@
 
 
 <li class="mr-0">
+    <a href="{{ route('customer.upload-presctiption') }}" class="fs-13 px-3 py-3 w-100 d-inline-block fw-700 text-dark header_menu_links">
+        <i class="las la-file-medical fs-18"></i>
+        <span>Upload Prescription</span>
+    </a>
+</li>
+
+<li class="mr-0">
     <a href="{{ route('wholesale.index') }}" class="fs-13 px-3 py-3 w-100 d-inline-block fw-700 text-dark header_menu_links">
         <i class="las la-boxes fs-18"></i>
         <span>Wholesale</span>

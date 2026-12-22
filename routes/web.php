@@ -29,7 +29,6 @@ use App\Http\Controllers\SubscriberController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\FollowSellerController;
 use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\ProductQueryController;
 use App\Http\Controllers\Payment\BkashController;
 use App\Http\Controllers\Payment\NagadController;
@@ -358,12 +357,9 @@ Route::group(['middleware' => ['customer', 'verified', 'unbanned']], function ()
     Route::get('/rfq/{rfq}', [RFQController::class, 'show'])->name('customer.rfq.show');
     Route::get('/rfq/{rfq}/edit', [RFQController::class, 'edit'])->name('customer.rfq.edit');
     Route::put('/rfq/{rfq}/edit', [RFQController::class, 'update'])->name('customer.rfq.update');
-
-    Route::post('/prescription/save', [PrescriptionController::class, 'save'])->name('customer.prescription.save');
 });
 
 Route::get('value-ceylon-sourcing', [RFQController::class, 'index'])->name('customer.request-for-quotation');
-Route::get('upload_presctiption', [PrescriptionController::class, 'index'])->name('customer.upload-presctiption');
 
 Route::get('about-value-ceylon', [HomeController::class, 'aboutValueCeylon'])->name('about-value-ceylon');
 Route::get('advertise-with-us', [HomeController::class, 'advertiseWithUs'])->name('advertise-with-us');

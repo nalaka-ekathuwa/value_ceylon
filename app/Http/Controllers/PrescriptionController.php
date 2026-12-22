@@ -1,76 +1,112 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Http\Request;
+
 use App\Models\Prescription;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-use App\Models\Shop;
+use Illuminate\Validation\Rule;
 
 class PrescriptionController extends Controller
 {
     public function index()
     {
-        $shops = Shop::where('verification_status', 1)
-             ->whereHas('user') // Ensure the shop has a user
-             ->get();
+        // Brings a guest back here after signing in.
+        if (!Auth::check()) {
+            session(['link' => url()->current()]);
+        }
+
+        $shops = Prescription::eligibleShops()->orderBy('name')->get();
+
         return view('frontend.upload_prescription', compact('shops'));
     }
 
     public function save(Request $request)
     {
-        // dd($request);
         $data = $request->validate([
-            'patient_name' => 'required|string',
+            'patient_name' => 'required|string|max:200',
             'patient_age' => 'required|integer|min:0|max:130',
-            'contact_number' => 'required|string',
-            'duration' => 'required|string',
-            'delivery_method' => 'required|string',
-            'address' => 'required|string',
-            'allergies' => 'nullable|string',
-            'gender' => 'required|string',
-            'substitutes' => 'required|string',
-            'seller_id' => 'nullable',
-            'prescription' => '',
+            'contact_number' => 'required|string|max:50',
+            'gender' => 'required|in:male,female',
+            'address' => 'required|string|max:1000',
+            'allergies' => 'nullable|string|max:2000',
+            'substitutes' => 'required|in:yes,no',
+            'duration' => ['required', Rule::in(array_keys(Prescription::DURATIONS))],
+            'delivery_method' => ['required', Rule::in(array_keys(Prescription::DELIVERY_METHODS))],
+            'seller_id' => ['required', Rule::in(Prescription::eligibleShops()->pluck('user_id')->all())],
+            'prescription' => 'required|array|max:' . Prescription::MAX_FILES,
+            'prescription.*' => 'file|mimes:jpg,jpeg,png,pdf|max:' . Prescription::MAX_KB,
         ], [
-            'patient_age.max' => 'Patient age cannot be greater than 130.',
-            'patient_age.min' => 'Patient age must be a positive number.',
+            'patient_age.max' => translate('Patient age cannot be greater than 130.'),
+            'patient_age.min' => translate('Patient age must be a positive number.'),
+            'seller_id.in' => translate('Please choose a pharmacy from the list.'),
+            'prescription.required' => translate('Please attach your prescription.'),
+            'prescription.max' => translate('You can upload up to 5 files.'),
+            'prescription.*.mimes' => translate('Only JPG, PNG and PDF files are accepted.'),
+            'prescription.*.max' => translate('Each file must be 3 MB or smaller.'),
+            'prescription.*.uploaded' => translate('Each file must be 3 MB or smaller.'),
         ]);
 
-        $prescription = Prescription::create([
-            'patient_name' => $data['patient_name'],
-            'patient_age' => $data['patient_age'],
-            'contact_number' => $data['contact_number'],
-            'gender' => $data['gender'],
-            'address' => $data['address'],
-            'allergies' => $data['allergies'],
-            'seller_id' => $data['seller_id'],
-            'duration' => $data['duration'],
-            'delivery_method' => $data['delivery_method'],
-            'substitutes' => $data['substitutes'],
-            'user_id' => Auth::id(),
-            'prescription' => '', // Temporary, will update after upload
-        ]);
+        unset($data['prescription']);
+        $prescription = Prescription::create($data + ['user_id' => Auth::id(), 'status' => 'new', 'files' => []]);
 
-        // Process and move image
-        if ($request->hasFile('prescription')) {
-            $image = $request->file('prescription');
-            $originalName = $image->getClientOriginalName();
-            $newName = Str::random(40) . '.' . $image->getClientOriginalExtension();
-            $folderPath = "uploads/prescriptions/" . $prescription->id;
+        $files = [];
+        try {
+            foreach ($request->file('prescription') as $file) {
+                $path = Prescription::disk()->putFileAs($prescription->id, $file, Str::random(40) . '.' . $file->extension());
+                if (!$path) {
+                    throw new \RuntimeException('Could not store a prescription file.');
+                }
+                $files[] = $path;
+            }
+            $prescription->update(['files' => $files, 'prescription' => $files[0]]);
+        } catch (\Exception $e) {
+            // Never leave a prescription without its documents.
+            report($e);
+            Prescription::disk()->deleteDirectory((string) $prescription->id);
+            $prescription->delete();
+            flash(translate('Your files could not be saved. Please try again.'))->error();
 
-            // Create folder and move image
-            $image->move(public_path($folderPath), $newName);
-
-            // Update the record with the correct path
-            $prescription->update([
-                'prescription' => $folderPath . '/' . $newName,
-            ]);
+            return back()->withInput();
         }
 
+        Prescription::notify(
+            $prescription->seller,
+            translate('New prescription received'),
+            translate('You have received a new prescription') . ' (#' . $prescription->id . '). ' . translate('Sign in to view it.'),
+            route('seller.prescriptions.show', $prescription->id)
+        );
+
         flash(translate('Your prescription was submitted'))->success();
-        return redirect()->back();
+
+        return redirect()->route('customer.prescriptions.index');
+    }
+
+    public function mine()
+    {
+        $prescriptions = Prescription::with('seller.shop')->where('user_id', Auth::id())->latest('id')->paginate(10);
+
+        return view('frontend.user.customer.prescriptions', compact('prescriptions'));
+    }
+
+    /** The only way to read a prescription document. */
+    public function file(Request $request, $id, $index)
+    {
+        $prescription = Prescription::find($id);
+
+        // 404 rather than 403, so ids cannot be probed.
+        abort_unless($prescription && $prescription->canBeViewedBy(Auth::user()), 404);
+
+        $path = $prescription->files[$index] ?? null;
+        abort_unless($path && Prescription::disk()->exists($path), 404);
+
+        $name = 'prescription-' . $prescription->id . '-' . ($index + 1) . '.' . pathinfo($path, PATHINFO_EXTENSION);
+        $headers = ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'];
+        $full = Prescription::disk()->path($path);
+
+        return $request->boolean('download')
+            ? response()->download($full, $name, $headers)
+            : response()->file($full, $headers + ['Content-Disposition' => 'inline; filename="' . $name . '"']);
     }
 }
-
-

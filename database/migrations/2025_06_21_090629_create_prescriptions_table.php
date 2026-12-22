@@ -6,43 +6,31 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
     public function up()
     {
+        // Existing installs already have this table (it was created outside migrations).
+        if (Schema::hasTable('prescriptions')) {
+            return;
+        }
+
         Schema::create('prescriptions', function (Blueprint $table) {
-           $table->id();
-
-        $table->string('cus_name');
-        $table->string('email');
-        $table->string('patient_name');
-        $table->integer('patient_age');
-        $table->string('contact_number');
-        $table->string('duration');
-        $table->string('delivery_method');
-        $table->text('address');
-
-        $table->unsignedBigInteger('user_id');
-        $table->unsignedBigInteger('seller_id')->nullable();
-
-        $table->string('prescription'); // image path
-
-        $table->timestamps();
-
-        // Foreign keys (optional)
-        $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
-        $table->foreign('seller_id')->references('id')->on('users')->onDelete('set null');
+            $table->id();
+            $table->string('patient_name', 200)->nullable();
+            $table->smallInteger('patient_age')->nullable();
+            $table->string('contact_number', 50)->nullable();
+            $table->string('duration', 50)->nullable();
+            $table->string('delivery_method', 50)->nullable();
+            $table->text('address')->nullable();
+            $table->text('prescription')->nullable();
+            $table->string('gender', 10)->nullable();
+            $table->string('substitutes', 10)->nullable();
+            $table->text('allergies')->nullable();
+            $table->integer('user_id')->nullable()->index();
+            $table->integer('seller_id')->nullable()->index();
+            $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
     public function down()
     {
         Schema::dropIfExists('prescriptions');

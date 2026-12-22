@@ -209,6 +209,20 @@
                     </a>
                 </li>
 
+                @php
+                    $newPrescriptions = \App\Models\Prescription::where('seller_id', Auth::id())->whereNull('seller_viewed_at')->count();
+                @endphp
+                <li class="aiz-side-nav-item">
+                    <a href="{{ route('seller.prescriptions.index') }}"
+                        class="aiz-side-nav-link {{ areActiveRoutes(['seller.prescriptions.index', 'seller.prescriptions.show']) }}">
+                        <i class="las la-file-medical aiz-side-nav-icon"></i>
+                        <span class="aiz-side-nav-text">{{ translate('Prescriptions') }}</span>
+                        @if ($newPrescriptions > 0)
+                            <span class="badge badge-inline badge-success">{{ $newPrescriptions }}</span>
+                        @endif
+                    </a>
+                </li>
+
                 <li class="aiz-side-nav-item">
                     <a href="#" class="aiz-side-nav-link">
                         <i class="las la-shopping-cart aiz-side-nav-icon"></i>

@@ -554,6 +554,17 @@
                 </li>
 
 
+                {{-- Prescriptions (super admin) --}}
+                @if (Auth::user()->user_type == 'admin' || Auth::user()->hasRole('Super Admin'))
+                    <li class="aiz-side-nav-item">
+                        <a href="{{ route('admin.prescriptions.index') }}"
+                            class="aiz-side-nav-link {{ areActiveRoutes(['admin.prescriptions.index', 'admin.prescriptions.show']) }}">
+                            <i class="las la-file-medical aiz-side-nav-icon"></i>
+                            <span class="aiz-side-nav-text">{{ translate('Prescriptions') }}</span>
+                        </a>
+                    </li>
+                @endif
+
                 {{-- Wholesale listings (super admin) --}}
                 @if (Auth::user()->user_type == 'admin' || Auth::user()->hasRole('Super Admin'))
                     <li class="aiz-side-nav-item">

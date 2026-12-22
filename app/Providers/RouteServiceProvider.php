@@ -73,12 +73,24 @@ class RouteServiceProvider extends ServiceProvider
      $this->mapWholesaleRoutes();
 
      $this->mapWholesaleListingRoutes();
+
+    $this->mapPrescriptionRoutes();
     
      $this->mapWebRoutes();
 
     // $this->mapInstallRoutes();
 
     //$this->mapUpdateRoutes();
+  }
+
+  /**
+   * Prescription upload and review.
+   */
+  protected function mapPrescriptionRoutes()
+  {
+    Route::middleware('web')
+       ->namespace($this->namespace)
+       ->group(base_path('routes/prescription.php'));
   }
 
   /**

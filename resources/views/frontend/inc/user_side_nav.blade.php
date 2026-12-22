@@ -243,6 +243,17 @@
                 @endif
 
 
+                <!-- Prescriptions -->
+                @if (isCustomer())
+                    <li class="aiz-side-nav-item">
+                        <a href="{{ route('customer.prescriptions.index') }}"
+                            class="aiz-side-nav-link {{ areActiveRoutes(['customer.prescriptions.index']) }}">
+                            <i class="las la-file-medical aiz-side-nav-icon"></i>
+                            <span class="aiz-side-nav-text ml-3">{{ translate('My Prescriptions') }}</span>
+                        </a>
+                    </li>
+                @endif
+
                 <!-- RFQ -->
                 @if (get_setting('conversation_system') == 1)
                     @php

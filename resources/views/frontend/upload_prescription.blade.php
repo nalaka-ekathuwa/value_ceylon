@@ -254,7 +254,8 @@
         border-radius: 5px; padding: 3px 8px;
         margin-bottom: 8px;
     }
-    #rx-file-input { display: none; }
+    #rx-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .rx-file-error { color: #c53030; font-size: .8rem; margin-top: 6px; }
     #rx-preview-grid {
         display: flex; flex-wrap: wrap; gap: 10px;
         margin-top: 14px; justify-content: center;
@@ -397,7 +398,7 @@
                         @if (!isCustomer())
                         <div class="rx-login-alert">
                             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
-                            Please log in as a customer to submit a prescription.
+                            {{ Auth::check() ? translate('Only customer accounts can submit a prescription.') : translate('Please log in as a customer to submit a prescription.') }}
                         </div>
                         @endif
 
@@ -436,11 +437,11 @@
                                     <label class="rx-label">Gender <span>| ස්ත්‍රී පුරුෂභාවය</span></label>
                                     <div class="rx-toggle-group mt-1">
                                         <label class="rx-toggle-label">
-                                            <input type="radio" name="gender" value="male" required>
+                                            <input type="radio" name="gender" value="male" @if (old('gender') === 'male') checked @endif required>
                                             <span class="rx-radio-dot"></span> Male | පිරිමි
                                         </label>
                                         <label class="rx-toggle-label">
-                                            <input type="radio" name="gender" value="female">
+                                            <input type="radio" name="gender" value="female" @if (old('gender') === 'female') checked @endif>
                                             <span class="rx-radio-dot"></span> Female | ගැහැණු
                                         </label>
                                     </div>
@@ -449,7 +450,7 @@
                                     <label class="rx-label">Delivery Address <span>| ලිපිනය</span></label>
                                     <div class="rx-input-wrap">
                                         <svg class="rx-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                                        <input type="text" name="address" class="rx-input" placeholder="No. Street, City" required>
+                                        <input type="text" name="address" class="rx-input" value="{{ old('address') }}" placeholder="No. Street, City" required>
                                     </div>
                                 </div>
                             </div>
@@ -464,9 +465,7 @@
                                 <select name="seller_id" class="rx-input" required>
                                     <option value="">Select a verified pharmacy</option>
                                     @forelse ($shops as $shop)
-                                        @if ($shop->user)
-                                            <option value="{{ $shop->id }}">{{ $shop->name }}</option>
-                                        @endif
+                                        <option value="{{ $shop->user_id }}" @if (old('seller_id') == $shop->user_id) selected @endif>{{ $shop->name }}</option>
                                     @empty
                                         <option value="">No pharmacies available</option>
                                     @endforelse
@@ -483,19 +482,17 @@
                                 <div class="col-md-5">
                                     <label class="rx-label">Duration <span>| ඖෂධ අවශ්‍ය කාල සීමාව</span></label>
                                     <select name="duration" class="rx-input" required>
-                                        <option value="1">One week | සතියක්</option>
-                                        <option value="2">Two weeks | සති දෙකක්</option>
-                                        <option value="3">Three weeks | සති තුනක්</option>
-                                        <option value="4">One month | මාසයක්</option>
-                                        <option value="5">Two months | මාස දෙකක්</option>
+                                        @foreach (['1' => 'One week | සතියක්', '2' => 'Two weeks | සති දෙකක්', '3' => 'Three weeks | සති තුනක්', '4' => 'One month | මාසයක්', '5' => 'Two months | මාස දෙකක්'] as $value => $label)
+                                            <option value="{{ $value }}" @if (old('duration') == $value) selected @endif>{{ $label }}</option>
+                                        @endforeach
                                     </select>
                                 </div>
                                 <div class="col-md-7">
                                     <label class="rx-label">Delivery Method <span>| බෙදාහැරීමේ ක්‍රමය</span></label>
                                     <select name="delivery_method" class="rx-input" required>
-                                        <option value="1">Standard (1–3 business days) — Rs. 500</option>
-                                        <option value="2">Express (within 24 hrs, selected areas) — Rs. 550</option>
-                                        <option value="3">Pickup from pharmacy</option>
+                                        @foreach (\App\Models\Prescription::DELIVERY_METHODS as $value => $label)
+                                            <option value="{{ $value }}" @if (old('delivery_method') == $value) selected @endif>{{ $label }}</option>
+                                        @endforeach
                                     </select>
                                 </div>
                             </div>
@@ -509,10 +506,11 @@
                                     <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
                                 </svg>
                                 <p><strong>Click to browse</strong> or drag &amp; drop your prescription images here</p>
-                                <p style="margin-top:5px;font-size:.75rem;">JPG, PNG, PDF accepted</p>
+                                <p style="margin-top:5px;font-size:.75rem;">JPG, PNG, PDF accepted · up to 3 MB each</p>
                                 <div id="rx-preview-grid"></div>
                             </div>
-                            <input type="file" name="prescription" id="rx-file-input" accept="image/*,.pdf" multiple required>
+                            <input type="file" name="prescription[]" id="rx-file-input" accept=".jpg,.jpeg,.png,.pdf" multiple required>
+                            <div class="rx-file-error" id="rx-file-error" role="alert"></div>
 
                             {{-- Substitutes --}}
                             <div class="mt-3 mb-1">
@@ -521,11 +519,11 @@
                                 </label>
                                 <div class="rx-toggle-group">
                                     <label class="rx-toggle-label">
-                                        <input type="radio" name="substitutes" value="yes" required>
+                                        <input type="radio" name="substitutes" value="yes" @if (old('substitutes') === 'yes') checked @endif required>
                                         <span class="rx-radio-dot"></span> Yes | ඔව්
                                     </label>
                                     <label class="rx-toggle-label">
-                                        <input type="radio" name="substitutes" value="no">
+                                        <input type="radio" name="substitutes" value="no" @if (old('substitutes') === 'no') checked @endif>
                                         <span class="rx-radio-dot"></span> No | නැත
                                     </label>
                                 </div>
@@ -540,7 +538,7 @@
                                 ⚠️ If you or the patient has <strong>known drug allergies</strong>, please mention them clearly below. ඔබට යම් ඖෂධ අසාත්මිකතාවයක් ඇත්නම් සඳහන් කරන්න.
                                 This helps our pharmacists ensure safe dispensing.
                             </div>
-                            <textarea name="allergies" class="rx-input" rows="3" placeholder="e.g. Allergic to Penicillin, prefer brand-name Panadol…"></textarea>
+                            <textarea name="allergies" class="rx-input" rows="3" placeholder="e.g. Allergic to Penicillin, prefer brand-name Panadol…">{{ old('allergies') }}</textarea>
 
                             {{-- Privacy --}}
                             <div class="rx-privacy mt-3">
@@ -583,40 +581,51 @@
     const previewGrid = document.getElementById('rx-preview-grid');
     const MAX = 5;
 
+    const errorBox = document.getElementById('rx-file-error');
+    const MAX_BYTES = {{ \App\Models\Prescription::MAX_KB * 1024 }};
+
     function renderPreviews(files) {
         previewGrid.innerHTML = '';
-        const limited = Array.from(files).slice(0, MAX);
-        limited.forEach(file => {
-            if (!file.type.startsWith('image/')) return;
+        Array.from(files).forEach(file => {
+            if (!file.type.startsWith('image/')) {
+                const chip = document.createElement('span');
+                chip.className = 'rx-upload-badge';
+                chip.textContent = file.name;
+                previewGrid.appendChild(chip);
+                return;
+            }
+            const img = document.createElement('img');
+            img.className = 'rx-preview-thumb';
+            img.title = file.name;
             const reader = new FileReader();
-            reader.onload = e => {
-                const img = document.createElement('img');
-                img.src = e.target.result;
-                img.className = 'rx-preview-thumb';
-                img.title = file.name;
-                previewGrid.appendChild(img);
-            };
+            reader.onload = e => { img.src = e.target.result; };
             reader.readAsDataURL(file);
+            previewGrid.appendChild(img);
         });
     }
 
-    fileInput.addEventListener('change', () => renderPreviews(fileInput.files));
+    // The server checks the same limits; this only saves a wasted upload.
+    function selectionChanged() {
+        const files = Array.from(fileInput.files);
+        let error = '';
+        if (files.length > MAX) error = 'You can upload up to ' + MAX + ' files.';
+        else if (files.some(f => f.size > MAX_BYTES)) error = 'Each file must be 3 MB or smaller.';
+        else if (files.some(f => !/\.(jpe?g|png|pdf)$/i.test(f.name))) error = 'Only JPG, PNG and PDF files are accepted.';
+        errorBox.textContent = error;
+        fileInput.setCustomValidity(error);
+        renderPreviews(files);
+    }
+
+    fileInput.addEventListener('change', selectionChanged);
+    fileInput.addEventListener('click', e => e.stopPropagation());
 
     dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
     dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
     dropZone.addEventListener('drop', e => {
         e.preventDefault();
         dropZone.classList.remove('drag-over');
-        const dt = new DataTransfer();
-        const files = Array.from(e.dataTransfer.files).slice(0, MAX);
-        files.forEach(f => dt.items.add(f));
-        fileInput.files = dt.files;
-        renderPreviews(fileInput.files);
-    });
-
-    /* prevent form click from bubbling inside drop zone */
-    dropZone.addEventListener('click', e => {
-        if (e.target !== dropZone && !dropZone.contains(e.target)) return;
+        fileInput.files = e.dataTransfer.files;
+        selectionChanged();
     });
 })();
 </script>
