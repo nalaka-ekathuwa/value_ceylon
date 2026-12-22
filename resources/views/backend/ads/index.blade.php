@@ -8,6 +8,11 @@
                 <h1 class="h3">{{ translate('Seller Ads') }}</h1>
             </div>
             <div class="col text-right">
+                @if(Auth::user()->user_type === 'admin' || Auth::user()->hasRole('Super Admin'))
+                    <a href="{{ route('admin.seller_ads.create') }}" class="btn btn-primary btn-sm mr-2">
+                        <i class="las la-plus"></i> {{ translate('Create Ad') }}
+                    </a>
+                @endif
                 <a href="{{ route('admin.ads_revenue.index') }}" class="btn btn-soft-info btn-sm mr-2">
                     <i class="las la-chart-bar"></i> {{ translate('Revenue') }}
                 </a>
@@ -74,7 +79,9 @@
                                 </td>
                                 <td>{{ single_price($ad->price) }}</td>
                                 <td>
-                                    @if($ad->payment)
+                                    @if(!$ad->payment && optional($ad->seller)->user_type !== 'seller')
+                                        <span class="badge badge-inline badge-soft-info">{{ translate('Not required') }}</span>
+                                    @elseif($ad->payment)
                                         {!! $ad->payment->status_badge !!}
                                     @else
                                         <span class="badge badge-inline badge-soft-secondary">{{ translate('None') }}</span>

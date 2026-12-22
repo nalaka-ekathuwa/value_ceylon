@@ -527,6 +527,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
             Route::post('/ad-pricing/{id}/update-slots', 'updateSlots')->name('ad_pricing.update_slots');
 
             // All Ads
+            Route::get('/seller-ads/create', 'create')->name('seller_ads.create');
+            Route::post('/seller-ads/store', 'store')->name('seller_ads.store');
             Route::get('/seller-ads', 'adsIndex')->name('seller_ads.index');
             Route::get('/seller-ads/{id}/approve', 'approve')->name('seller_ads.approve');
             Route::post('/seller-ads/{id}/reject', 'reject')->name('seller_ads.reject');
