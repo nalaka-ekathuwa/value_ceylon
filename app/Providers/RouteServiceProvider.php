@@ -71,12 +71,24 @@ class RouteServiceProvider extends ServiceProvider
      $this->mapAuctionRoutes();
 
      $this->mapWholesaleRoutes();
+
+     $this->mapWholesaleListingRoutes();
     
      $this->mapWebRoutes();
 
     // $this->mapInstallRoutes();
 
     //$this->mapUpdateRoutes();
+  }
+
+  /**
+   * Enquiry-only wholesale listings.
+   */
+  protected function mapWholesaleListingRoutes()
+  {
+    Route::middleware('web')
+       ->namespace($this->namespace)
+       ->group(base_path('routes/wholesale_listings.php'));
   }
 
   /**

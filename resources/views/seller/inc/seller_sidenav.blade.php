@@ -279,6 +279,15 @@
                     </a>
                 </li>
 
+                {{-- Wholesale listings --}}
+                <li class="aiz-side-nav-item">
+                    <a href="{{ route('seller.wholesale.index') }}"
+                        class="aiz-side-nav-link {{ areActiveRoutes(['seller.wholesale.index','seller.wholesale.create','seller.wholesale.edit']) }}">
+                        <i class="las la-boxes aiz-side-nav-icon"></i>
+                        <span class="aiz-side-nav-text">{{ translate('Wholesale Products') }}</span>
+                    </a>
+                </li>
+
                 {{-- Advertisements --}}
                 <li class="aiz-side-nav-item">
                     <a href="#" class="aiz-side-nav-link {{ areActiveRoutes(['seller.ads.index','seller.ads.create','seller.ads.payment','seller.ads.payment_history']) ? 'active' : '' }}">

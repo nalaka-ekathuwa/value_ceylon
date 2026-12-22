@@ -1,0 +1,23 @@
+@extends('seller.layouts.app')
+
+@section('panel_content')
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0 h6">{{ $listing->exists ? translate('Edit Wholesale Product') : translate('Add Wholesale Product') }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ $listing->exists ? route('seller.wholesale.update', $listing->id) : route('seller.wholesale.store') }}">
+                    @csrf
+                    @include('partials.wholesale_fields')
+                    <div class="text-right">
+                        <a href="{{ route('seller.wholesale.index') }}" class="btn btn-secondary mr-2">{{ translate('Cancel') }}</a>
+                        <button type="submit" class="btn btn-primary">{{ $listing->exists ? translate('Save') : translate('Publish') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection

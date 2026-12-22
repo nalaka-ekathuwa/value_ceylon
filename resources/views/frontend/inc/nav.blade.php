@@ -85,6 +85,12 @@
 
             <div class="col-6 text-right d-none d-lg-block">
                 <ul class="list-inline mb-0 h-100 d-flex justify-content-end align-items-center">
+                    <li class="list-inline-item mr-4 pl-0 py-0">
+                        <a href="{{ route('wholesale.index') }}" class="top-nav-links fs-12 d-flex align-items-center">
+                            <i class="las la-boxes fs-18"></i>
+                            <span class="ml-1">{{ translate('Wholesale') }}</span>
+                        </a>
+                    </li>
                     @if (get_setting('vendor_system_activation') == 1)
                         <!-- Order tracking link -->
                         <li class="list-inline-item mr-4 pl-0 py-0">

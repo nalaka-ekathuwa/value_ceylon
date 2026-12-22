@@ -554,6 +554,17 @@
                 </li>
 
 
+                {{-- Wholesale listings (super admin) --}}
+                @if (Auth::user()->user_type == 'admin' || Auth::user()->hasRole('Super Admin'))
+                    <li class="aiz-side-nav-item">
+                        <a href="{{ route('admin.wholesale.index') }}"
+                            class="aiz-side-nav-link {{ areActiveRoutes(['admin.wholesale.index', 'admin.wholesale.create']) }}">
+                            <i class="las la-boxes aiz-side-nav-icon"></i>
+                            <span class="aiz-side-nav-text">{{ translate('Wholesale Listings') }}</span>
+                        </a>
+                    </li>
+                @endif
+
                 <!-- marketing -->
                 @canany(['view_all_flash_deals', 'send_newsletter', 'send_bulk_sms', 'view_all_subscribers',
                     'view_all_coupons'])

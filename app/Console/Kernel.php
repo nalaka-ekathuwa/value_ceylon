@@ -26,6 +26,7 @@ class Kernel extends ConsoleKernel
     {
         // Auto-activate and auto-expire seller ads daily at midnight
         $schedule->command('ads:process')->dailyAt('00:05');
+        $schedule->command('wholesale:process')->hourly();
     }
 
     /**
