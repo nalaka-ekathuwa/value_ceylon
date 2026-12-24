@@ -159,7 +159,7 @@
         @if(isset($detailedProduct->faqs) && count($detailedProduct->faqs) > 0)
         <a href="#tab_default_faq" data-toggle="tab"
             class="mr-3 mr-md-4 pb-3 fs-15 fw-700 text-reset flex-shrink-0">
-            <i class="las la-question-circle mr-1"></i> {{ translate('Product FAQ') }} ({{ count($detailedProduct->faqs) }})
+            <i class="las la-question-circle mr-1"></i> {{ translate('Product FAQ') }}
         </a>
         @endif
 
@@ -272,16 +272,16 @@
                         <tr>
                             <td class="spec-label">{{ translate('Unit Price') }}</td>
                             <td class="spec-val">
-                                <span class="fw-700 text-dark">${{ number_format($detailedProduct->unit_price, 2) }}</span>
+                                <span class="fw-700 text-dark">{{ single_price($detailedProduct->unit_price) }}</span>
                             </td>
                         </tr>
 
                         <tr>
                             <td class="spec-label">{{ translate('Price / Discount') }}</td>
                             <td class="spec-val">
-                                <span class="text-dark fw-700">${{ number_format($detailedProduct->unit_price - $detailedProduct->discount, 2) }}</span>
+                                <span class="text-dark fw-700">{{ single_price($detailedProduct->unit_price - $detailedProduct->discount) }}</span>
                                 @if ($detailedProduct->discount != 0)
-                                    <span class="badge badge-inline badge-success ml-2">${{ number_format($detailedProduct->discount, 2) }} OFF</span>
+                                    <span class="badge badge-inline badge-success ml-2">{{ single_price($detailedProduct->discount) }} OFF</span>
                                 @else
                                     <span class="text-muted fs-12 ml-2">({{ translate('No Discounts') }})</span>
                                 @endif
@@ -341,7 +341,7 @@
                             <td class="spec-label">{{ translate('Shipping Cost') }}</td>
                             <td class="spec-val">
                                 @if($detailedProduct->shipping_cost > 0)
-                                    ${{ number_format($detailedProduct->shipping_cost, 2) }}
+                                    {{ single_price($detailedProduct->shipping_cost) }}
                                 @else
                                     <span class="text-success font-weight-bold">{{ translate('Free') }}</span>
                                 @endif
