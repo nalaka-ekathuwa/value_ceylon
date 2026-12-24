@@ -174,7 +174,7 @@
                                     <div class="col-md-4 fs-14 fw-700 mb-3">
                                         <div class="d-flex">
                                             <a href="{{ route('products.brand', $detailedProduct->brand->slug) }}" class="size-40px rounded-content mr-2 overflow-hidden border p-1">
-                                                <img class="lazyload img-fit h-100 mx-auto"
+                                                <img class="lazyload img-fit h-100 mx-auto" style="object-fit: contain;"
                                                     src="{{ static_asset('assets/img/placeholder.jpg') }}"
                                                     data-src="{{ uploaded_asset($detailedProduct->brand->logo) }}"
                                                     alt="{{ $detailedProduct->brand->getTranslation('name') }}"
