@@ -554,7 +554,7 @@
                                                                 name="brand" @isset($brand_id) @if ($brand_id == $brand->id) checked @endif @endisset>
                                                             <span class="d-block aiz-megabox-elem rounded-0 p-3 border-transparent hov-border-primary">
                                                                 <img src="{{ uploaded_asset($brand->logo) }}"
-                                                                    class="img-fit mb-2" alt="{{ $brand->getTranslation('name') }}">
+                                                                    class="img-fit mb-2" style="object-fit: contain;" alt="{{ $brand->getTranslation('name') }}">
                                                                 <span class="d-block text-center">
                                                                     <span
                                                                         class="d-block fw-400 fs-14">{{ $brand->getTranslation('name') }}</span>
@@ -599,10 +599,10 @@
                             </div>
                             
                             <!-- Products -->
-                            <div class="px-3">
-                                <div class="row gutters-16 row-cols-xxl-4 row-cols-xl-3 row-cols-lg-4 row-cols-md-3 row-cols-2 border-top border-left">
+                            <div>
+                                <div class="row gutters-10 row-cols-xxl-4 row-cols-xl-3 row-cols-lg-4 row-cols-md-3 row-cols-2">
                                     @foreach ($products as $key => $product)
-                                        <div class="col border-right border-bottom has-transition hov-shadow-out z-1">
+                                        <div class="col" style="margin-bottom: 20px;">
                                             @include('frontend.'.get_setting('homepage_select').'.partials.product_box_1',['product' => $product])
                                         </div>
                                     @endforeach
@@ -616,10 +616,10 @@
                 </form>
             @else
                 <!-- Top Selling Products Section -->
-                <div class="px-3">
-                    <div class="row gutters-16 row-cols-xxl-6 row-cols-xl-5 row-cols-lg-4 row-cols-md-3 row-cols-2 border-left border-top">
+                <div>
+                    <div class="row gutters-10 row-cols-xxl-6 row-cols-xl-5 row-cols-lg-4 row-cols-md-3 row-cols-2">
                         @foreach ($products as $key => $product)
-                            <div class="col border-bottom border-right overflow-hidden has-transition hov-shadow-out z-1">
+                            <div class="col" style="margin-bottom: 20px;">
                                 @include('frontend.'.get_setting('homepage_select').'.partials.product_box_1',['product' => $product])
                             </div>
                         @endforeach
