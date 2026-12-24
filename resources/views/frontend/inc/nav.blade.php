@@ -547,7 +547,7 @@
     </div>
 
     <!-- Menu Bar -->
-    <div class="d-none d-lg-block position-relative h-50px" style="background-color: #e2e6fd">
+    <div class="main-menu-bar d-none d-lg-block position-relative h-50px" style="background-color: #e2e6fd">
         <div class="container h-100">
             <div class="d-flex h-100">
                 <!-- Categoty Menu Button -->

@@ -609,3 +609,24 @@ section.ceylon-brands .carousel-box:hover > div { transform: translateY(-3px); }
     .aiz-card-box { padding: 10px !important; }
 }
 .aiz-card-box:hover { transform: none; }
+
+
+/* Header: keep menu labels on one line so they cannot collide */
+.main-menu-bar .header_menu_links,
+.top-navbar .top-nav-links {
+    white-space: nowrap;
+}
+
+/* Laptop widths: the menu shares the row with "All Categories", so tighten it */
+@media (min-width: 1200px) and (max-width: 1499.98px) {
+    .main-menu-bar #category-menu-bar > div { width: 230px !important; }
+    .main-menu-bar .header_menu_links {
+        font-size: 13px !important;
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+    }
+    .main-menu-bar .header_menu_links .image-icon {
+        width: 20px;
+        margin-right: 6px !important;
+    }
+}
