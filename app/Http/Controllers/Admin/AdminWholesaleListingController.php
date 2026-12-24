@@ -32,7 +32,7 @@ class AdminWholesaleListingController extends Controller
 
     public function payments()
     {
-        $payments = WholesalePayment::with('seller.shop')->withCount('listings')
+        $payments = WholesalePayment::with('seller.shop')->with('listings')
             ->where('status', '!=', 'unpaid')
             // Waiting ones first.
             ->orderByRaw("status = 'pending_approval' desc")->latest()->paginate(15);
@@ -51,7 +51,6 @@ class AdminWholesaleListingController extends Controller
         $data = $request->validate([
             'wholesale_listing_fee'      => 'required|numeric|min:0|max:9999999999',
             'wholesale_listing_days'     => 'required|integer|min:1|max:3650',
-            'wholesale_listing_products' => 'required|integer|min:1|max:1000',
         ]);
 
         foreach ($data as $type => $value) {

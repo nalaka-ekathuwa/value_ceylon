@@ -18,16 +18,12 @@
         <form method="POST" action="{{ route('admin.wholesale.settings') }}" class="row align-items-end">
             @csrf
             <div class="col-md-3 form-group">
-                <label>{{ translate('Listing fee') }}</label>
+                <label>{{ translate('Listing fee') }} ({{ get_system_default_currency()->symbol }})</label>
                 <input type="number" name="wholesale_listing_fee" class="form-control" min="0" step="0.01" required value="{{ get_setting('wholesale_listing_fee') }}">
             </div>
             <div class="col-md-3 form-group">
                 <label>{{ translate('Listing period (days)') }}</label>
                 <input type="number" name="wholesale_listing_days" class="form-control" min="1" required value="{{ get_setting('wholesale_listing_days', 30) }}">
-            </div>
-            <div class="col-md-3 form-group">
-                <label>{{ translate('Products per payment') }}</label>
-                <input type="number" name="wholesale_listing_products" class="form-control" min="1" required value="{{ get_setting('wholesale_listing_products', 1) }}">
             </div>
             <div class="col-md-3 form-group">
                 <button class="btn btn-primary">{{ translate('Save') }}</button>

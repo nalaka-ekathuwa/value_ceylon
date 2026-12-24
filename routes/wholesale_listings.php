@@ -22,7 +22,7 @@ Route::controller(WholesaleListingController::class)->group(function () {
 Route::group(['prefix' => 'seller', 'as' => 'seller.wholesale.', 'middleware' => ['seller', 'verified', 'user', 'unbanned', 'prevent-back-history']], function () {
     Route::controller(SellerWholesaleListingController::class)->group(function () {
         Route::get('/wholesale-listings', 'index')->name('index');
-        Route::post('/wholesale-listings/buy', 'buy')->name('buy');
+        Route::post('/wholesale-listings/{id}/buy', 'buy')->name('buy');
         Route::post('/wholesale-listings/payments/{id}/pay', 'pay')->name('pay');
         Route::get('/wholesale-listings/create', 'create')->name('create');
         Route::post('/wholesale-listings', 'store')->name('store');

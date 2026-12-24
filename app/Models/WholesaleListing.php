@@ -27,6 +27,21 @@ class WholesaleListing extends Model
         return $this->belongsTo(Category::class);
     }
 
+    /** Where the product stands with its fee: live, pending, rejected, expired or not_paid. */
+    public function state(): string
+    {
+        $payment = $this->payment;
+
+        if (!$payment || $payment->status === 'unpaid') {
+            return 'not_paid';
+        }
+        if ($payment->isRunning()) {
+            return 'live';
+        }
+
+        return ['pending_approval' => 'pending', 'rejected' => 'rejected'][$payment->status] ?? 'expired';
+    }
+
     /** What buyers can see. Expiry is checked here, so it does not depend on the scheduler. */
     public function scopeVisible($query)
     {

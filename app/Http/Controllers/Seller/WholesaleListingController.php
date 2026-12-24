@@ -20,17 +20,17 @@ class WholesaleListingController extends Controller
         $listings = WholesaleListing::where('user_id', Auth::id())->with('payment')->latest()->get();
         // Unpaid rows are abandoned card attempts, so they are not shown.
         $payments = WholesalePayment::where('seller_id', Auth::id())->where('status', '!=', 'unpaid')
-            ->withCount('listings')->latest()->get();
+            ->with('listings')->latest()->get();
+        // A paid period left unused (its product was deleted) can publish another product for free.
         $openPayment = $this->paymentWithFreeSlot();
         $fee = get_setting('wholesale_listing_fee');
         $days = (int) get_setting('wholesale_listing_days', 30);
-        $allowed = (int) get_setting('wholesale_listing_products', 1);
 
-        return view('seller.wholesale.index', compact('listings', 'payments', 'openPayment', 'fee', 'days', 'allowed'));
+        return view('seller.wholesale.index', compact('listings', 'payments', 'openPayment', 'fee', 'days'));
     }
 
-    /** Start a new listing period: card payment through PayHere. */
-    public function buy()
+    /** Pay the fee for one product. It goes live by itself when the payment is approved. */
+    public function buy($id)
     {
         $fee = get_setting('wholesale_listing_fee');
 
@@ -39,17 +39,39 @@ class WholesaleListingController extends Controller
             return back();
         }
 
-        $payment = WholesalePayment::create([
-            'seller_id'        => Auth::id(),
-            'amount'           => $fee,
-            'products_allowed' => (int) get_setting('wholesale_listing_products', 1),
-            'period_days'      => (int) get_setting('wholesale_listing_days', 30),
-            'status'           => 'unpaid',
-        ]);
+        $payment = DB::transaction(function () use ($id, $fee) {
+            // Lock so a double click cannot start two payments for one product.
+            $listing = WholesaleListing::where('user_id', Auth::id())->lockForUpdate()->findOrFail($id);
+            $state = $listing->state();
 
-        if ((float) $fee <= 0) {
-            $payment->update(['status' => 'pending_approval', 'payment_method' => 'free']);
-            flash(translate('Request sent. You can add products once it is approved.'))->success();
+            if ($state === 'live' || $state === 'pending') {
+                return null;
+            }
+
+            // Reuse an abandoned card attempt, so a late PayHere confirmation still finds this product.
+            $current = $listing->payment;
+            $payment = $current && $current->status === 'unpaid' ? $current : new WholesalePayment;
+            $payment->fill([
+                'seller_id'        => Auth::id(),
+                'amount'           => $fee,
+                'products_allowed' => 1,
+                'period_days'      => (int) get_setting('wholesale_listing_days', 30),
+                'status'           => (float) $fee > 0 ? 'unpaid' : 'pending_approval',
+                'payment_method'   => (float) $fee > 0 ? null : 'free',
+            ])->save();
+
+            $listing->update(['payment_id' => $payment->id]);
+
+            return $payment;
+        });
+
+        if (!$payment) {
+            flash(translate('This product is already paid for.'))->warning();
+            return redirect()->route('seller.wholesale.index');
+        }
+
+        if ((float) $payment->amount <= 0) {
+            flash(translate('Request sent. The product goes live once it is approved.'))->success();
             return redirect()->route('seller.wholesale.index');
         }
 
@@ -68,47 +90,41 @@ class WholesaleListingController extends Controller
 
     public function create()
     {
-        if (!$this->paymentWithFreeSlot()) {
-            flash(translate('Pay the listing fee first. Products can be added after the payment is approved.'))->warning();
-            return redirect()->route('seller.wholesale.index');
-        }
-
-        return view('seller.wholesale.form', ['listing' => new WholesaleListing, 'categories' => $this->categories()]);
+        return view('seller.wholesale.form', [
+            'listing'    => new WholesaleListing,
+            'categories' => $this->categories(),
+            'canPublish' => (bool) $this->paymentWithFreeSlot(),
+        ]);
     }
 
+    /** Anyone selling can save a product. It only goes live when a paid period has room for it. */
     public function store(Request $request)
     {
         $data = $this->validated($request);
 
-        $created = DB::transaction(function () use ($data) {
+        $published = DB::transaction(function () use ($data) {
             // Lock so a double submit cannot exceed the products the fee covers.
             $payment = $this->paymentWithFreeSlot(true);
 
-            if (!$payment) {
-                return false;
-            }
-
             WholesaleListing::create($data + [
                 'user_id'    => Auth::id(),
-                'payment_id' => $payment->id,
+                'payment_id' => $payment?->id,
                 'slug'       => WholesaleListing::makeSlug($data['name']),
             ]);
 
-            return true;
+            return (bool) $payment;
         });
 
-        if (!$created) {
-            flash(translate('You have no unused listing. Pay the listing fee to add another product.'))->error();
-            return redirect()->route('seller.wholesale.index');
-        }
+        flash(translate($published
+            ? 'Wholesale product published.'
+            : 'Product saved. Use its Pay button to publish it.'))->success();
 
-        flash(translate('Wholesale product published.'))->success();
         return redirect()->route('seller.wholesale.index');
     }
 
     public function edit($id)
     {
-        return view('seller.wholesale.form', ['listing' => $this->own($id), 'categories' => $this->categories()]);
+        return view('seller.wholesale.form', ['listing' => $this->own($id), 'categories' => $this->categories(), 'canPublish' => false]);
     }
 
     public function update(Request $request, $id)
@@ -120,13 +136,13 @@ class WholesaleListingController extends Controller
         return redirect()->route('seller.wholesale.index');
     }
 
-    /** Move an expired product onto a newly paid period. */
+    /** Publish a saved or expired product on a paid period that has room. */
     public function renew($id)
     {
         $listing = $this->own($id);
 
         $renewed = DB::transaction(function () use ($listing) {
-            if ($listing->payment && $listing->payment->isRunning()) {
+            if (in_array($listing->state(), ['live', 'pending'])) {
                 return false;
             }
 
@@ -141,15 +157,22 @@ class WholesaleListingController extends Controller
         });
 
         $renewed
-            ? flash(translate('Wholesale product renewed.'))->success()
-            : flash(translate('Pay the listing fee and wait for approval before renewing.'))->warning();
+            ? flash(translate('Wholesale product published.'))->success()
+            : flash(translate('Pay the listing fee and wait for approval before publishing.'))->warning();
 
         return redirect()->route('seller.wholesale.index');
     }
 
     public function destroy($id)
     {
-        $this->own($id)->delete();
+        $listing = $this->own($id);
+
+        if ($listing->state() === 'pending') {
+            flash(translate('This product has a payment waiting for approval, so it cannot be deleted yet.'))->warning();
+            return redirect()->route('seller.wholesale.index');
+        }
+
+        $listing->delete();
 
         flash(translate('Wholesale product deleted.'))->success();
         return redirect()->route('seller.wholesale.index');

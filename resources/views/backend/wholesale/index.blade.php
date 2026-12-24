@@ -27,21 +27,21 @@
             </thead>
             <tbody>
                 @forelse ($listings as $listing)
-                    @php $running = $listing->payment && $listing->payment->isRunning(); @endphp
+                    @php $running = $listing->state() === 'live'; @endphp
                     <tr>
                         <td>
                             <img src="{{ uploaded_asset($listing->thumbnail_img) }}" class="size-40px img-fit mr-2" alt="">
                             {{ $listing->name }}
                         </td>
                         <td>{{ optional($listing->seller)->name }}</td>
-                        <td>{{ !$listing->published ? translate('Hidden') : ($running ? translate('Live') : translate('Expired')) }}</td>
+                        <td>{{ !$listing->published ? translate('Hidden') : translate(['live' => 'Live', 'pending' => 'Waiting for approval', 'rejected' => 'Payment rejected', 'expired' => 'Expired', 'not_paid' => 'Not paid'][$listing->state()]) }}</td>
                         <td class="text-right text-nowrap">
                             @if ($running && $listing->published)
                                 <a href="{{ route('wholesale.show', $listing->slug) }}" target="_blank" class="btn btn-soft-info btn-sm">{{ translate('View') }}</a>
                             @endif
                             <form method="POST" action="{{ route('admin.wholesale.toggle', $listing->id) }}" class="d-inline">
                                 @csrf
-                                <button class="btn btn-soft-warning btn-sm">{{ $listing->published ? translate('Unpublish') : translate('Publish') }}</button>
+                                <button class="btn btn-soft-warning btn-sm">{{ $listing->published ? translate('Hide') : translate('Unhide') }}</button>
                             </form>
                             <form method="POST" action="{{ route('admin.wholesale.destroy', $listing->id) }}" class="d-inline"
                                 onsubmit="return confirm('{{ translate('Delete this product?') }}')">

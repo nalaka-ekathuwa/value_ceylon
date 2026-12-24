@@ -42,7 +42,7 @@
 </div>
 
 <div class="form-group row">
-    <label class="col-md-3 col-form-label" for="unit_price">{{ translate('Price per unit') }}</label>
+    <label class="col-md-3 col-form-label" for="unit_price">{{ translate('Price per unit') }} ({{ get_system_default_currency()->symbol }})</label>
     <div class="col-md-9">
         <input type="number" name="unit_price" id="unit_price" class="form-control" min="0.01" step="0.01" value="{{ old('unit_price', $listing->unit_price) }}">
         <small class="text-muted">{{ translate('Leave empty to show "Contact for price".') }}</small>

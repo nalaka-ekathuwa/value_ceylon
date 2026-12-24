@@ -11,9 +11,12 @@
                 <form method="POST" action="{{ $listing->exists ? route('seller.wholesale.update', $listing->id) : route('seller.wholesale.store') }}">
                     @csrf
                     @include('partials.wholesale_fields')
+                    @if (!$listing->exists && !$canPublish)
+                        <div class="alert alert-info">{{ translate('This product will be saved first. Buyers see it after you pay for it and the payment is approved.') }}</div>
+                    @endif
                     <div class="text-right">
                         <a href="{{ route('seller.wholesale.index') }}" class="btn btn-secondary mr-2">{{ translate('Cancel') }}</a>
-                        <button type="submit" class="btn btn-primary">{{ $listing->exists ? translate('Save') : translate('Publish') }}</button>
+                        <button type="submit" class="btn btn-primary">{{ !$listing->exists && $canPublish ? translate('Publish') : translate('Save') }}</button>
                     </div>
                 </form>
             </div>

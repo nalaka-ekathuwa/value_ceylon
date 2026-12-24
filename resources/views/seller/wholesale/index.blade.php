@@ -6,33 +6,24 @@
         <div class="col">
             <h1 class="h3">{{ translate('Wholesale Products') }}</h1>
         </div>
-        @if ($openPayment)
-            <div class="col-auto">
-                <a href="{{ route('seller.wholesale.create') }}" class="btn btn-primary">{{ translate('Add Wholesale Product') }}</a>
-            </div>
-        @endif
+        <div class="col-auto">
+            <a href="{{ route('seller.wholesale.create') }}" class="btn btn-primary">{{ translate('Add Wholesale Product') }}</a>
+        </div>
     </div>
 </div>
 
 <div class="card">
-    <div class="card-body d-flex flex-wrap align-items-center justify-content-between">
+    <div class="card-body">
         @if ($fee === null || $fee === '')
-            <span class="text-muted">{{ translate('Wholesale listings are not open yet.') }}</span>
+            <span class="text-muted">{{ translate('Payments are not open yet. You can add products now and pay for them later.') }}</span>
         @else
-            <div class="mb-2 mb-md-0">
-                <div class="h5 mb-1">{{ single_price($fee) }}</div>
-                <div class="text-muted">
-                    {{ translate('Products per payment') }}: {{ $allowed }} &middot; {{ translate('Listing period (days)') }}: {{ $days }}<br>
-                    {{ translate('Buyers cannot order online. They send you a message.') }}
-                    {{ translate('The period starts when your payment is approved.') }}
-                </div>
+            <div class="h5 mb-1">{{ single_price($fee) }} <span class="fs-13 fw-400 text-muted">/ {{ translate('product') }}</span></div>
+            <div class="text-muted">
+                {{ translate('Listing period (days)') }}: {{ $days }}<br>
+                {{ translate('Add products any time, then pay for each one you want buyers to see.') }}
+                {{ translate('A product goes live when its payment is approved.') }}
+                {{ translate('Buyers cannot order online. They send you a message.') }}
             </div>
-            <form method="POST" action="{{ route('seller.wholesale.buy') }}">
-                @csrf
-                <button type="submit" class="btn btn-soft-primary">
-                    {{ (float) $fee > 0 ? translate('Pay by card') : translate('Request listing') }}
-                </button>
-            </form>
         @endif
     </div>
 </div>
@@ -51,7 +42,10 @@
             </thead>
             <tbody>
                 @forelse ($listings as $listing)
-                    @php $running = $listing->payment && $listing->payment->isRunning(); @endphp
+                    @php
+                        $state = $listing->state();
+                        $running = $state === 'live';
+                    @endphp
                     <tr>
                         <td>
                             <img src="{{ uploaded_asset($listing->thumbnail_img) }}" class="size-40px img-fit mr-2" alt="">
@@ -60,10 +54,20 @@
                         <td>
                             @if (!$listing->published)
                                 <span class="badge badge-inline badge-danger">{{ translate('Hidden by admin') }}</span>
-                            @elseif ($running)
-                                <span class="badge badge-inline badge-success">{{ translate('Live') }}</span>
                             @else
-                                <span class="badge badge-inline badge-dark">{{ translate('Expired') }}</span>
+                                @php
+                                    [$label, $color] = [
+                                        'live'     => ['Live', 'success'],
+                                        'pending'  => ['Waiting for approval', 'warning'],
+                                        'rejected' => ['Payment rejected', 'danger'],
+                                        'expired'  => ['Expired', 'dark'],
+                                        'not_paid' => ['Not paid', 'secondary'],
+                                    ][$state];
+                                @endphp
+                                <span class="badge badge-inline badge-{{ $color }}">{{ translate($label) }}</span>
+                                @if ($state === 'rejected' && $listing->payment->reject_reason)
+                                    <div class="small text-danger">{{ $listing->payment->reject_reason }}</div>
+                                @endif
                             @endif
                         </td>
                         <td>{{ optional(optional($listing->payment)->expires_at)->format('d M Y H:i') }}</td>
@@ -71,11 +75,18 @@
                             @if ($running && $listing->published)
                                 <a href="{{ route('wholesale.show', $listing->slug) }}" target="_blank" class="btn btn-soft-info btn-sm">{{ translate('View') }}</a>
                             @endif
-                            @if (!$running && $openPayment)
-                                <form method="POST" action="{{ route('seller.wholesale.renew', $listing->id) }}" class="d-inline">
-                                    @csrf
-                                    <button class="btn btn-soft-success btn-sm">{{ translate('Renew') }}</button>
-                                </form>
+                            @if (!$running && $state !== 'pending')
+                                @if ($openPayment)
+                                    <form method="POST" action="{{ route('seller.wholesale.renew', $listing->id) }}" class="d-inline">
+                                        @csrf
+                                        <button class="btn btn-success btn-sm">{{ translate('Publish') }}</button>
+                                    </form>
+                                @elseif ($fee !== null && $fee !== '')
+                                    <form method="POST" action="{{ route('seller.wholesale.buy', $listing->id) }}" class="d-inline">
+                                        @csrf
+                                        <button class="btn btn-success btn-sm">{{ (float) $fee > 0 ? translate('Pay') : translate('Request listing') }}</button>
+                                    </form>
+                                @endif
                             @endif
                             <a href="{{ route('seller.wholesale.edit', $listing->id) }}" class="btn btn-soft-primary btn-sm">{{ translate('Edit') }}</a>
                             <form method="POST" action="{{ route('seller.wholesale.destroy', $listing->id) }}" class="d-inline"
@@ -101,7 +112,7 @@
                 <tr>
                     <th>#</th>
                     <th>{{ translate('Amount') }}</th>
-                    <th>{{ translate('Products used') }}</th>
+                    <th>{{ translate('Product') }}</th>
                     <th>{{ translate('Status') }}</th>
                     <th>{{ translate('Expires') }}</th>
                 </tr>
@@ -111,7 +122,7 @@
                     <tr>
                         <td>{{ $payment->id }}</td>
                         <td>{{ single_price($payment->amount) }}</td>
-                        <td>{{ $payment->listings_count }} / {{ $payment->products_allowed }}</td>
+                        <td>{{ $payment->listings->pluck('name')->implode(', ') ?: '—' }}</td>
                         <td>
                             {!! $payment->status_badge !!}
                             @if ($payment->reject_reason)

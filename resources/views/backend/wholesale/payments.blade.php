@@ -22,7 +22,7 @@
                     <th>{{ translate('Seller') }}</th>
                     <th>{{ translate('Amount') }}</th>
                     <th>{{ translate('Method / Reference') }}</th>
-                    <th>{{ translate('Products used') }}</th>
+                    <th>{{ translate('Product') }}</th>
                     <th>{{ translate('Status') }}</th>
                     <th>{{ translate('Expires') }}</th>
                     <th class="text-right">{{ translate('Options') }}</th>
@@ -35,7 +35,7 @@
                         <td>{{ optional($payment->seller)->name }}<div class="small text-muted">{{ optional(optional($payment->seller)->shop)->name }}</div></td>
                         <td>{{ single_price($payment->amount) }}</td>
                         <td>{{ $payment->payment_method }}<div class="small text-muted">{{ $payment->transaction_id }}</div></td>
-                        <td>{{ $payment->listings_count }} / {{ $payment->products_allowed }}</td>
+                        <td>{{ $payment->listings->pluck('name')->implode(', ') ?: '—' }}</td>
                         <td>{!! $payment->status_badge !!}</td>
                         <td>{{ optional($payment->expires_at)->format('d M Y H:i') }}</td>
                         <td class="text-right">
