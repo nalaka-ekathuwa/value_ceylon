@@ -22,6 +22,10 @@ class SslcommerzController extends Controller
 {
     public function pay(Request $request)
     {
+        // The callback routes were removed: they trusted unverified input. Verify each payment with
+        // SSLCommerz server-side before restoring them, and until then never send anyone to pay.
+        abort(404);
+
         # Here you have to receive all the order data to initate the payment.
         # Lets your oder trnsaction informations are saving in a table called "orders"
         # In orders table order uniq identity is "order_id","order_status" field contain status of the transaction, "grand_total" is the order amount to be paid and "currency" is for storing Site Currency which will be checked with paid currency.
