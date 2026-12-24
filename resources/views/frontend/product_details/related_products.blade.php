@@ -18,6 +18,7 @@
             position: relative;
             border-radius: 12px;
             overflow: hidden;
+            height: 100% !important;
             transition: all 0.3s ease;
         }
         .related-products-slider .aiz-card-box:hover {
@@ -68,7 +69,12 @@
         @media (max-width: 991.98px) {
             .related-products-slider .cart-btn {
                 transform: translateY(0) !important;
-                opacity: 1 !important;
+                opacity: 0.75 !important;
+                height: 30px !important;
+            }
+            .related-products-slider .cart-btn i,
+            .related-products-slider .cart-btn .cart-btn-text {
+                font-size: 12px !important;
             }
         }
     </style>
@@ -85,9 +91,7 @@
                 data-arrows='true' data-infinite='false'>
                 @foreach ($related_products as $key => $related_product)
                     <div class="carousel-box px-2">
-                        <div class="h-100 border" style="border-radius: 12px; overflow: hidden;">
-                            @include('frontend.partials.product_box_1', ['product' => $related_product, 'hide_compare' => true])
-                        </div>
+                        @include('frontend.partials.product_box_1', ['product' => $related_product, 'hide_compare' => true])
                     </div>
                 @endforeach
             </div>
