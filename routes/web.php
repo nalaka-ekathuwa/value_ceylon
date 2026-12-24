@@ -72,11 +72,6 @@ Route::get('/clear-cache', function () {
     return '✅ Laravel caches cleared successfully!';
 });
 
-Route::get('/force-login-admin', function () {
-    auth()->loginUsingId(14);
-    return redirect()->route('admin.seller_ads.index');
-});
-
 Route::get('category-datafill', [App\Http\Controllers\DataFillController::class, 'category']);
 
 Route::controller(DemoController::class)->group(function () {
