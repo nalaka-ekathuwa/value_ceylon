@@ -19,7 +19,11 @@ class WholesaleListingController extends Controller
         $q = trim((string) $request->query('q'));
         $category = $request->query('category') ? Category::where('slug', $request->query('category'))->first() : null;
 
-        $query = WholesaleListing::visible()->with('seller.shop')->latest();
+        $sort = (string) $request->query('sort_by');
+        $min_price = is_numeric($request->query('min_price')) ? (float) $request->query('min_price') : null;
+        $max_price = is_numeric($request->query('max_price')) ? (float) $request->query('max_price') : null;
+
+        $query = WholesaleListing::visible()->with('seller.shop');
 
         if ($q !== '') {
             $query->where('name', 'like', '%' . addcslashes($q, '%_\\') . '%');
@@ -31,11 +35,33 @@ class WholesaleListingController extends Controller
             $query->whereIn('category_id', $ids);
         }
 
+        // "Contact for price" products have no price, so a price filter leaves them out.
+        if ($min_price !== null) {
+            $query->where('unit_price', '>=', $min_price);
+        }
+        if ($max_price !== null) {
+            $query->where('unit_price', '<=', $max_price);
+        }
+
+        if ($sort === 'oldest') {
+            $query->oldest();
+        } elseif ($sort === 'price-asc' || $sort === 'price-desc') {
+            $query->orderByRaw('unit_price is null')->orderBy('unit_price', $sort === 'price-asc' ? 'asc' : 'desc');
+        } else {
+            $query->latest();
+        }
+
         $listings = $query->paginate(12)->withQueryString();
         $categories = Category::whereIn('id', WholesaleListing::visible()->whereNotNull('category_id')->pluck('category_id'))
             ->orderBy('name')->get();
 
-        return view('frontend.wholesale.index', compact('listings', 'categories', 'category', 'q'));
+        // Slider limits come from every visible product, not just the filtered ones.
+        $price_floor = (float) WholesaleListing::visible()->min('unit_price');
+        $price_ceiling = (float) WholesaleListing::visible()->max('unit_price');
+
+        return view('frontend.wholesale.index', compact(
+            'listings', 'categories', 'category', 'q', 'sort', 'min_price', 'max_price', 'price_floor', 'price_ceiling'
+        ));
     }
 
     public function show($slug)
