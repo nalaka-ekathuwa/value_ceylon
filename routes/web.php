@@ -51,7 +51,6 @@ use App\Http\Controllers\Payment\VoguepayController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\Payment\InstamojoController;
 
-use App\Http\Controllers\Payment\SslcommerzController;
 use App\Http\Controllers\Payment\MercadopagoController;
 use App\Http\Controllers\Payment\AuthorizenetController;
 
@@ -235,16 +234,6 @@ Route::controller(MercadopagoController::class)->group(function () {
     Route::any('/mercadopago/payment/cancel', 'callback')->name('mercadopago.cancel');
 });
 //Mercadopago
-
-// SSLCOMMERZ Start
-Route::controller(SslcommerzController::class)->group(function () {
-    Route::get('/sslcommerz/pay', 'index');
-    Route::POST('/sslcommerz/success', 'success');
-    Route::POST('/sslcommerz/fail', 'fail');
-    Route::POST('/sslcommerz/cancel', 'cancel');
-    Route::POST('/sslcommerz/ipn', 'ipn');
-});
-//SSLCOMMERZ END
 
 //Stipe Start
 Route::controller(StripeController::class)->group(function () {
