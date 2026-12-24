@@ -54,6 +54,7 @@
                         <td>
                             @if (!$listing->published)
                                 <span class="badge badge-inline badge-danger">{{ translate('Hidden by admin') }}</span>
+                                <div class="small text-muted">{{ translate('Contact support about this product.') }}</div>
                             @else
                                 @php
                                     [$label, $color] = [
@@ -75,7 +76,7 @@
                             @if ($running && $listing->published)
                                 <a href="{{ route('wholesale.show', $listing->slug) }}" target="_blank" class="btn btn-soft-info btn-sm">{{ translate('View') }}</a>
                             @endif
-                            @if (!$running && $state !== 'pending')
+                            @if ($listing->published && !$running && $state !== 'pending')
                                 @if ($openPayment)
                                     <form method="POST" action="{{ route('seller.wholesale.renew', $listing->id) }}" class="d-inline">
                                         @csrf

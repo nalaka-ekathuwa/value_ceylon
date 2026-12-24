@@ -44,7 +44,7 @@ class WholesaleListingController extends Controller
             $listing = WholesaleListing::where('user_id', Auth::id())->lockForUpdate()->findOrFail($id);
             $state = $listing->state();
 
-            if ($state === 'live' || $state === 'pending') {
+            if (!$listing->published || $state === 'live' || $state === 'pending') {
                 return null;
             }
 
@@ -66,7 +66,7 @@ class WholesaleListingController extends Controller
         });
 
         if (!$payment) {
-            flash(translate('This product is already paid for.'))->warning();
+            flash(translate('This product cannot be paid for right now.'))->warning();
             return redirect()->route('seller.wholesale.index');
         }
 
@@ -124,13 +124,25 @@ class WholesaleListingController extends Controller
 
     public function edit($id)
     {
-        return view('seller.wholesale.form', ['listing' => $this->own($id), 'categories' => $this->categories(), 'canPublish' => false]);
+        return view('seller.wholesale.form', [
+            'listing'    => $this->own($id),
+            'categories' => $this->categories(),
+            'canPublish' => (bool) $this->paymentWithFreeSlot(),
+        ]);
     }
 
     public function update(Request $request, $id)
     {
         $listing = $this->own($id);
         $listing->update($this->validated($request, $listing));
+
+        // "Save & Pay" and "Save & Publish" keep the edits, then carry on.
+        if ($request->input('action') === 'pay') {
+            return $this->buy($id);
+        }
+        if ($request->input('action') === 'publish') {
+            return $this->renew($id);
+        }
 
         flash(translate('Wholesale product updated.'))->success();
         return redirect()->route('seller.wholesale.index');
@@ -140,6 +152,11 @@ class WholesaleListingController extends Controller
     public function renew($id)
     {
         $listing = $this->own($id);
+
+        if (!$listing->published) {
+            flash(translate('This product is hidden by the admin, so it cannot be published.'))->warning();
+            return redirect()->route('seller.wholesale.index');
+        }
 
         $renewed = DB::transaction(function () use ($listing) {
             if (in_array($listing->state(), ['live', 'pending'])) {

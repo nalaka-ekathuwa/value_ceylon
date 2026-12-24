@@ -17,6 +17,17 @@
                     <div class="text-right">
                         <a href="{{ route('seller.wholesale.index') }}" class="btn btn-secondary mr-2">{{ translate('Cancel') }}</a>
                         <button type="submit" class="btn btn-primary">{{ !$listing->exists && $canPublish ? translate('Publish') : translate('Save') }}</button>
+                        {{-- Save stays first, so pressing Enter never starts a payment. --}}
+                        @if ($listing->exists && $listing->published && in_array($listing->state(), ['not_paid', 'rejected', 'expired']))
+                            @php $fee = get_setting('wholesale_listing_fee'); @endphp
+                            @if ($canPublish)
+                                <button type="submit" name="action" value="publish" class="btn btn-success ml-2">{{ translate('Save & Publish') }}</button>
+                            @elseif ($fee !== null && $fee !== '')
+                                <button type="submit" name="action" value="pay" class="btn btn-success ml-2">
+                                    {{ (float) $fee > 0 ? translate('Save & Pay') . ' ' . single_price($fee) : translate('Save & Request listing') }}
+                                </button>
+                            @endif
+                        @endif
                     </div>
                 </form>
             </div>
