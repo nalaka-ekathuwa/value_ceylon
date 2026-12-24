@@ -1,6 +1,40 @@
 @extends('frontend.layouts.app')
 
 @section('content')
+    <style>
+        .seller-card {
+            padding: 2rem 1.25rem 1.25rem;
+            background: #fff;
+            border: 1px solid #e8ebf3;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(17, 38, 80, 0.04);
+            transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+        }
+        .seller-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 14px 30px rgba(17, 38, 80, 0.12);
+        }
+        .seller-card__logo {
+            border-radius: 50%;
+            border: 4px solid #fff;
+            box-shadow: 0 0 0 1px #e8ebf3, 0 8px 18px rgba(17, 38, 80, 0.08);
+        }
+        .seller-card__btn {
+            display: block;
+            padding: .65rem 1rem;
+            border: 1px solid var(--primary);
+            border-radius: 50px;
+            color: var(--primary);
+            font-weight: 600;
+            transition: background-color .25s ease, color .25s ease;
+        }
+        .seller-card:hover .seller-card__btn,
+        .seller-card__btn:focus {
+            background: var(--primary);
+            color: #fff;
+        }
+    </style>
     <div class="position-relative">
         <div class="position-absolute" id="particles-js"></div>
         <div class="position-relative container">
@@ -24,15 +58,15 @@
             </section>
             <!-- All Sellers -->
             <section class="mb-3 pb-3">
-                <div class="bg-white px-3">
-                    <div class="row row-cols-xl-5 row-cols-md-3 row-cols-sm-2 row-cols-1 gutters-16 border-top border-left">
+                <div>
+                    <div class="row row-cols-xl-4 row-cols-lg-3 row-cols-sm-2 row-cols-1 gutters-16">
                         @foreach ($shops as $key => $shop)
                             @if ($shop->user != null)
-                                <div class="col text-center border-right border-bottom has-transition hov-shadow-out z-1">
-                                    <div class="position-relative px-3" style="padding-top: 2rem; padding-bottom:2rem;">
+                                <div class="col mb-3">
+                                    <div class="seller-card h-100 d-flex flex-column text-center">
                                         <!-- Shop logo & Verification Status -->
                                         <div class="position-relative mx-auto size-100px size-md-120px">
-                                            <a href="{{ route('shop.visit', $shop->slug) }}" class="d-flex mx-auto justify-content-center align-item-center size-100px size-md-120px border overflow-hidden hov-scale-img" tabindex="0" style="border: 1px solid #e5e5e5; border-radius: 50%; box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.06);">
+                                            <a href="{{ route('shop.visit', $shop->slug) }}" class="seller-card__logo d-block size-100px size-md-120px overflow-hidden hov-scale-img" tabindex="0">
                                                 <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
                                                     data-src="{{ uploaded_asset($shop->logo) }}"
                                                     alt="{{ $shop->name }}"
@@ -62,7 +96,7 @@
                                             </div>
                                         </div>
                                         <!-- Shop name -->
-                                        <h2 class="fs-14 fw-700 text-dark text-truncate-2 h-40px mt-4 mb-3">
+                                        <h2 class="fs-16 fw-700 text-dark text-truncate-2 mt-3 mb-2">
                                             <a href="{{ route('shop.visit', $shop->slug) }}" class="text-reset hov-text-primary" tabindex="0">{{ $shop->name }}</a>
                                         </h2>
                                         <!-- Shop Rating -->
@@ -72,11 +106,9 @@
                                                 {{ translate('Reviews') }})</span>
                                         </div>
                                         <!-- Visit Button -->
-                                        <a href="{{ route('shop.visit', $shop->slug) }}" class="btn-visit">
-                                            <span class="circle" aria-hidden="true">
-                                                <span class="icon arrow"></span>
-                                            </span>
-                                            <span class="button-text">{{ translate('Visit Store') }}</span>
+                                        <a href="{{ route('shop.visit', $shop->slug) }}" class="seller-card__btn mt-auto">
+                                            {{ translate('Visit Store') }}
+                                            <i class="las la-arrow-right ml-1" aria-hidden="true"></i>
                                         </a>
                                     </div>
                                 </div>
