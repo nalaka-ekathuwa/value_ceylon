@@ -631,9 +631,11 @@
 
                         </ul>
                         <a href="{{ route('customer.upload-presctiption') }}"
-                            class="rx-menu-button fs-14 px-4 py-2 d-flex align-items-center justify-content-center fw-700 text-uppercase text-white header_menu_links shadow-sm rounded-pill ml-3"
+                            class="rx-menu-button fs-14 px-4 py-2 d-flex align-items-center fw-700 text-uppercase text-white header_menu_links shadow-sm rounded-pill ml-3"
                             style="text-decoration: none; background-color: #1b6ca8; transition: opacity 0.3s;"
                             onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+                            <img src="{{ static_asset('assets/img/icons/prescription.png') }}" alt=""
+                                class="img-fluid image-icon mr-2" style="filter: brightness(0) invert(1);">
                             <span>Upload Prescription</span>
                         </a>
                     </div>
