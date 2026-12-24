@@ -36,6 +36,8 @@ Route::group(['prefix' => 'seller', 'as' => 'seller.wholesale.', 'middleware' =>
 Route::group(['prefix' => 'admin', 'as' => 'admin.wholesale.', 'middleware' => ['auth', 'admin']], function () {
     Route::controller(AdminWholesaleListingController::class)->group(function () {
         Route::get('/wholesale-listings', 'index')->name('index');
+        Route::get('/wholesale-listings/payments', 'payments')->name('payments');
+        Route::get('/wholesale-listings/settings', 'editSettings')->name('settings.edit');
         Route::post('/wholesale-listings/settings', 'saveSettings')->name('settings');
         Route::post('/wholesale-listings/payments/{id}/approve', 'approve')->name('approve');
         Route::post('/wholesale-listings/payments/{id}/reject', 'reject')->name('reject');

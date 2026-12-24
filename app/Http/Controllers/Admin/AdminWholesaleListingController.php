@@ -25,14 +25,25 @@ class AdminWholesaleListingController extends Controller
 
     public function index()
     {
+        $listings = WholesaleListing::with('seller', 'payment')->latest()->paginate(15);
+
+        return view('backend.wholesale.index', compact('listings'));
+    }
+
+    public function payments()
+    {
         $payments = WholesalePayment::with('seller.shop')->withCount('listings')
             ->where('status', '!=', 'unpaid')
             // Waiting ones first.
-            ->orderByRaw("status = 'pending_approval' desc")->latest()->paginate(15, ['*'], 'payments_page');
-        $listings = WholesaleListing::with('seller', 'payment')->latest()->paginate(15, ['*'], 'products_page');
+            ->orderByRaw("status = 'pending_approval' desc")->latest()->paginate(15);
         $revenue = WholesalePayment::whereIn('status', ['active', 'expired'])->sum('amount');
 
-        return view('backend.wholesale.index', compact('payments', 'listings', 'revenue'));
+        return view('backend.wholesale.payments', compact('payments', 'revenue'));
+    }
+
+    public function editSettings()
+    {
+        return view('backend.wholesale.settings');
     }
 
     public function saveSettings(Request $request)

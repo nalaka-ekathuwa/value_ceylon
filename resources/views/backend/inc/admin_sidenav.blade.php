@@ -568,11 +568,33 @@
                 {{-- Wholesale listings (super admin) --}}
                 @if (Auth::user()->user_type == 'admin' || Auth::user()->hasRole('Super Admin'))
                     <li class="aiz-side-nav-item">
-                        <a href="{{ route('admin.wholesale.index') }}"
-                            class="aiz-side-nav-link {{ areActiveRoutes(['admin.wholesale.index', 'admin.wholesale.create']) }}">
+                        <a href="#" class="aiz-side-nav-link">
                             <i class="las la-boxes aiz-side-nav-icon"></i>
                             <span class="aiz-side-nav-text">{{ translate('Wholesale Listings') }}</span>
+                            <span class="aiz-side-nav-arrow"></span>
                         </a>
+                        <ul class="aiz-side-nav-list level-2">
+                            <li class="aiz-side-nav-item">
+                                <a href="{{ route('admin.wholesale.index') }}" class="aiz-side-nav-link {{ areActiveRoutes(['admin.wholesale.index']) }}">
+                                    <span class="aiz-side-nav-text">{{ translate('All Products') }}</span>
+                                </a>
+                            </li>
+                            <li class="aiz-side-nav-item">
+                                <a href="{{ route('admin.wholesale.create') }}" class="aiz-side-nav-link {{ areActiveRoutes(['admin.wholesale.create']) }}">
+                                    <span class="aiz-side-nav-text">{{ translate('Add Product') }}</span>
+                                </a>
+                            </li>
+                            <li class="aiz-side-nav-item">
+                                <a href="{{ route('admin.wholesale.payments') }}" class="aiz-side-nav-link {{ areActiveRoutes(['admin.wholesale.payments']) }}">
+                                    <span class="aiz-side-nav-text">{{ translate('Payments') }}</span>
+                                </a>
+                            </li>
+                            <li class="aiz-side-nav-item">
+                                <a href="{{ route('admin.wholesale.settings.edit') }}" class="aiz-side-nav-link {{ areActiveRoutes(['admin.wholesale.settings.edit']) }}">
+                                    <span class="aiz-side-nav-text">{{ translate('Settings') }}</span>
+                                </a>
+                            </li>
+                        </ul>
                     </li>
                 @endif
 
