@@ -2,8 +2,9 @@
 
 @if (isset($category_id))
     @php
-        $meta_title = $category->meta_title;
-        $meta_description = $category->meta_description;
+        $category_name = $category->getTranslation('name');
+        $meta_title = $category->meta_title ?: $category_name . ' in Sri Lanka | ' . get_setting('website_name');
+        $meta_description = $category->meta_description ?: 'Buy ' . $category_name . ' online in Sri Lanka from ' . get_setting('website_name') . '. Island-wide home delivery.';
     @endphp
 @elseif (isset($brand_id))
     @php
@@ -406,10 +407,10 @@
                         </div>
                         
                         <!-- Products -->
-                        <div class="px-3">
-                            <div class="row gutters-16 row-cols-xxl-4 row-cols-xl-3 row-cols-lg-4 row-cols-md-3 row-cols-2 border-top border-left">
+                        <div>
+                            <div class="row gutters-10 row-cols-xxl-4 row-cols-xl-3 row-cols-lg-4 row-cols-md-3 row-cols-2">
                                 @foreach ($products as $key => $product)
-                                    <div class="col border-right border-bottom has-transition hov-shadow-out z-1">
+                                    <div class="col" style="margin-bottom: 20px;">
                                         @include('frontend.'.get_setting('homepage_select').'.partials.product_box_1',['product' => $product])
                                     </div>
                                 @endforeach

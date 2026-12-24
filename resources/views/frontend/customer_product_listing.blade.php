@@ -162,11 +162,11 @@
                         </div>
 
                         <!-- Products -->
-                        <div class="px-3">
-                            <div class="row gutters-16 row-cols-xxl-4 row-cols-xl-3 row-cols-lg-4 row-cols-md-3 row-cols-2 border-top border-left">
+                        <div>
+                            <div class="row gutters-10 row-cols-xxl-4 row-cols-xl-3 row-cols-lg-4 row-cols-md-3 row-cols-2">
                                 @foreach ($customer_products as $key => $product)
-                                    <div class="col overflow-hidden has-transition hov-shadow-out z-1 border-right border-bottom">
-                                        <div class="aiz-card-box my-3">
+                                    <div class="col" style="margin-bottom: 20px;">
+                                        <div class="aiz-card-box h-100 p-2">
                                             <div class="position-relative">
                                                 <!-- Image -->
                                                 <a href="{{ route('customer.product', $product->slug) }}" class="d-block">
