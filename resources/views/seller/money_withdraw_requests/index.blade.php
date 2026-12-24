@@ -14,7 +14,7 @@
         <div class="col-md-4 mb-3 ml-auto" >
             <div class="bg-grad-1 text-white rounded-lg overflow-hidden">
               <span class="size-30px rounded-circle mx-auto bg-soft-primary d-flex align-items-center justify-content-center mt-3">
-                  <i class="las la-dollar-sign la-2x text-white"></i>
+                  <i class="las la-money-bill la-2x text-white"></i>
               </span>
               <div class="px-3 pt-3 pb-3">
                   <div class="h4 fw-700 text-center">{{ single_price(Auth::user()->shop->admin_to_pay) }}</div>

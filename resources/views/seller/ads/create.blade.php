@@ -624,7 +624,17 @@
             }
 
             function formatPrice(num) {
-                return parseFloat(num).toLocaleString('en-LK', { style: 'currency', currency: 'LKR' });
+                // Same symbol, rate and format as single_price() uses on the server
+                var decimals = {{ (int) get_setting('no_of_decimals') }};
+                var amount = (parseFloat(num) * {{ (float) convert_price(1) }}).toLocaleString(
+                    '{{ get_setting('decimal_separator') == 1 ? 'en-US' : 'de-DE' }}',
+                    { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+                var symbol = @json(currency_symbol());
+                var format = {{ (int) get_setting('symbol_format') }};
+                if (format === 1) return symbol + amount;
+                if (format === 3) return symbol + ' ' + amount;
+                if (format === 4) return amount + ' ' + symbol;
+                return amount + symbol;
             }
 
             $('#position').on('change', function() {
